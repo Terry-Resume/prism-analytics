@@ -212,7 +212,7 @@ export default function Explore({ draft, setDraft, go }) {
 
       <div style={{ minWidth: 0 }}>
         <form className="ask no-print" onSubmit={runAsk} style={{ marginBottom: 12 }}>
-          <input className="input" placeholder={`Ask a question about ${meta?.name || 'this data'} — e.g. “top 5 by revenue in the last 90 days”`} value={ask} onChange={(e) => setAsk(e.target.value)} aria-label="Ask a question" />
+          <input className="input" placeholder={`Ask a question about ${meta?.name || 'this data'} — e.g. “top 5 by points” or “spend by month”`} value={ask} onChange={(e) => setAsk(e.target.value)} aria-label="Ask a question" />
           <button className="btn btn-primary" disabled={asking || !ask.trim()}>
             {asking ? 'Thinking…' : 'Ask'}
           </button>

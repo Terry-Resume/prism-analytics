@@ -146,7 +146,7 @@ export function ReportsIndex({ go }) {
   return (
     <Card
       title="Reports"
-      sub="Collections of charts and notes you can share, print or post to Slack or Discord"
+      sub="Collections of charts and notes you can share, print"
       action={
         <button
           className="btn btn-primary"
@@ -193,7 +193,6 @@ export default function Report({ id, go, setDraft }) {
   const { reports, updateReport, getTyped, datasets } = store;
   const report = reports.find((r) => r.id === id);
   const [share, setShare] = useState(null); // { status, url, error }
-  const [notify, setNotify] = useState(null);
 
   if (!report) return <div className="empty">Report not found.</div>;
   const range = report.range || 'all';
@@ -221,36 +220,12 @@ export default function Report({ id, go, setDraft }) {
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
       updateReport(report.id, { shareId: j.id, editToken: j.editToken, sharedAt: new Date().toISOString() });
-      setShare({ status: 'done', url: `${window.location.origin}/#/view/${j.id}`, backend: j.backend });
+      setShare({ status: 'done', url: `${window.location.href.split('#')[0]}#/view/${j.id}`, backend: j.backend });
     } catch (e) {
       setShare({ status: 'error', error: e.message });
     }
   };
 
-  const doNotify = async () => {
-    setNotify({ status: 'working' });
-    try {
-      let link = report.shareId ? `${window.location.origin}/#/view/${report.shareId}` : null;
-      if (!link) {
-        const body = await snapshot();
-        const res = await fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        const j = await res.json();
-        if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
-        updateReport(report.id, { shareId: j.id, editToken: j.editToken, sharedAt: new Date().toISOString() });
-        link = `${window.location.origin}/#/view/${j.id}`;
-      }
-      const res = await fetch('/api/notify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: report.name, description: report.description, link, charts: report.items.filter((i) => i.type === 'chart').map((i) => i.title) }),
-      });
-      const j = await res.json();
-      if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
-      setNotify({ status: 'done', channel: j.channel || 'channel' });
-    } catch (e) {
-      setNotify({ status: 'error', error: e.message });
-    }
-  };
 
   return (
     <>
@@ -274,9 +249,6 @@ export default function Report({ id, go, setDraft }) {
           </button>
           <button className="btn" onClick={() => window.print()}>
             Print / PDF
-          </button>
-          <button className="btn" onClick={doNotify} disabled={notify?.status === 'working' || !report.items.length}>
-            {notify?.status === 'working' ? 'Posting…' : 'Post to channel'}
           </button>
           <button className="btn btn-primary" onClick={doShare} disabled={share?.status === 'working' || !report.items.length}>
             {share?.status === 'working' ? 'Publishing…' : report.shareId ? 'Update share link' : 'Share link'}
@@ -325,7 +297,7 @@ export default function Report({ id, go, setDraft }) {
           {share.status === 'done' ? (
             <div style={{ display: 'grid', gap: 10 }}>
               <p className="small" style={{ margin: 0 }}>
-                Anyone with this link sees a read-only snapshot of the report as it is now. Press “Update share link” after changes.
+                This link opens a read-only snapshot in this browser. The demo has no server, so it will not open on another device. Use Print / PDF to send the report to someone.
               </p>
               <div className="row">
                 <input className="input" style={{ flex: 1 }} readOnly value={share.url} onFocus={(e) => e.target.select()} />
@@ -333,24 +305,11 @@ export default function Report({ id, go, setDraft }) {
                   Copy
                 </button>
               </div>
-              {share.backend === 'memory' && (
-                <p className="small" style={{ color: 'var(--serious-ink)', margin: 0 }}>
-                  ▲ Storage isn’t configured, so this link only lasts until the server restarts. Connect Upstash Redis on Vercel to make links permanent.
-                </p>
-              )}
             </div>
           ) : (
             <p>{share.error}</p>
           )}
         </Modal>
-      )}
-      {notify && notify.status !== 'working' && (
-        <div className={`pill ${notify.status === 'done' ? 'pill-good' : 'pill-critical'}`} role="status" style={{ position: 'fixed', bottom: 20, right: 20, padding: '8px 14px', zIndex: 30 }}>
-          {notify.status === 'done' ? `✓ Posted to ${notify.channel}` : `‼ ${notify.error}`}
-          <button className="btn btn-ghost btn-sm" onClick={() => setNotify(null)} aria-label="Dismiss">
-            ✕
-          </button>
-        </div>
       )}
     </>
   );
@@ -374,7 +333,7 @@ export function SharedReport({ id }) {
         <div className="brand-mark" style={{ width: 28, height: 28, fontSize: 12 }}>
           P
         </div>
-        <span className="small muted">Prism · shared report</span>
+        <span className="small muted">Shared report, Lantern Row Games</span>
         <button className="btn btn-sm no-print" style={{ marginLeft: 'auto' }} onClick={() => window.print()}>
           Print / PDF
         </button>

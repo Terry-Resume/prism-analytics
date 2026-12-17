@@ -1,4 +1,4 @@
-// Getting data in: files, Burnrate, any JSON endpoint, built-in samples.
+// Getting data in: other studio apps, files, any JSON endpoint, a built-in sample.
 import Papa from 'papaparse';
 
 export const MAX_ROWS = 200000;
@@ -98,62 +98,10 @@ export async function fetchUrlSource({ url, path, headers }) {
   return capRows(cleanHeaders(findRows(json, path).map((r) => flatten(r))));
 }
 
-export const FINANCE_DATASETS = [
-  { name: 'transactions', label: 'Finance · Transactions', desc: 'Every expense and income line' },
-  { name: 'monthly', label: 'Finance · Monthly burn', desc: 'Spend, income, net burn and budget per month' },
-  { name: 'budget-vs-actual', label: 'Finance · Budget vs actual', desc: 'Month × project × category' },
-  { name: 'budgets', label: 'Finance · Budget lines', desc: 'Planned spend and income' },
-];
-
-export function financeSource(baseUrl, name) {
-  return { type: 'url', url: `${baseUrl.replace(/\/$/, '')}/api/finance?view=dataset&name=${encodeURIComponent(name)}`, path: 'rows', preset: `finance:${name}` };
-}
-
 // ── Built-in samples ────────────────────────────────────────────────────────
 function rng(seed) {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-}
-
-export function sampleSales() {
-  const r = rng(7);
-  const plans = [
-    ['Starter', 29, 1],
-    ['Pro', 99, 0.45],
-    ['Enterprise', 499, 0.08],
-  ];
-  const channels = [
-    ['Self-serve', 0.58],
-    ['Sales-led', 0.17],
-    ['Partner', 0.1],
-    ['App Store', 0.15],
-  ];
-  const regions = ['North America', 'Europe', 'Asia-Pacific', 'LATAM', 'Middle East & Africa'];
-  const rows = [];
-  const start = Date.UTC(2025, 9, 1);
-  for (let d = 0; d < 365; d += 1) {
-    const date = new Date(start + d * 86400000).toISOString().slice(0, 10);
-    const growth = 1 + d / 420 + 0.15 * Math.sin((d / 365) * Math.PI * 2) + (d > 300 ? 0.45 : 0); // launch bump late in the year
-    for (const [plan, price, pop] of plans) {
-      for (const [channel, share] of channels) {
-        if (r() > 0.55) continue;
-        const seats = Math.max(0, Math.round(pop * share * growth * (4 + r() * 14)));
-        if (!seats) continue;
-        const discount = r() < 0.12 ? 0.2 : 0;
-        rows.push({
-          date,
-          plan,
-          channel,
-          region: regions[Math.floor(Math.pow(r(), 1.4) * regions.length)],
-          seats,
-          revenue: Math.round(seats * price * (1 - discount) * 100) / 100,
-          refunds: r() < 0.05 ? 1 : 0,
-          promo: discount ? 'Yes' : 'No',
-        });
-      }
-    }
-  }
-  return rows;
 }
 
 export function sampleSocial() {
@@ -165,22 +113,22 @@ export function sampleSocial() {
     ['X', 0.45],
     ['LinkedIn', 0.25],
   ];
-  const types = ['Product demo', 'Launch video', 'Customer story', 'Meme', 'Behind the scenes', 'Announcement'];
+  const types = ['Gameplay clip', 'Trailer', 'Player story', 'Meme', 'Behind the scenes', 'Announcement'];
   const rows = [];
-  const start = Date.UTC(2026, 3, 1);
+  const start = Date.now() - 190 * 86400000;
   for (let d = 0; d < 190; d += 2) {
     const date = new Date(start + d * 86400000).toISOString().slice(0, 10);
     for (const [platform, reach] of platforms) {
       if (r() < 0.45) continue;
       const type = types[Math.floor(r() * types.length)];
-      const boost = type === 'Launch video' ? 2.4 : type === 'Meme' ? 1.6 : 1;
+      const boost = type === 'Trailer' ? 2.4 : type === 'Meme' ? 1.6 : 1;
       const views = Math.round(reach * boost * (800 + r() * 4200) * (1 + d / 260));
       const likes = Math.round(views * (0.03 + r() * 0.06));
       rows.push({
         date,
         platform,
         post_type: type,
-        campaign: ['Product launch', 'Brand', 'Hiring', 'Community'][Math.floor(Math.pow(r(), 1.6) * 4)],
+        campaign: ['Ember Coast', 'Deepwell', 'Closing Shift', 'Community'][Math.floor(Math.pow(r(), 1.6) * 4)],
         views,
         likes,
         comments: Math.round(likes * (0.05 + r() * 0.1)),
@@ -193,7 +141,15 @@ export function sampleSocial() {
   return rows;
 }
 
-export const SAMPLES = [
-  { id: 'sample:sales', name: 'SaaS sales (sample)', desc: '12 months of daily seat sales by plan, channel and region', build: sampleSales },
-  { id: 'sample:social', name: 'Social posts (sample)', desc: '6 months of marketing post performance across five platforms', build: sampleSocial },
+/** Live data from the other studio apps. Each one is read again whenever Analytics opens. */
+const live = (id, name, desc, url, path) => ({ id: `studio:${id}`, name, desc, source: { type: 'url', url, path, preset: `studio:${id}` } });
+const finance = (id) => `/api/finance?view=dataset&name=${id}`;
+export const STUDIO_SOURCES = [
+  live('tickets', 'Tickets', 'Every ticket in Projects, with points, status and owner', '/api/tickets-flat', 'rows'),
+  live('transactions', 'Transactions', 'Every expense and income line in Finance', finance('transactions'), 'rows'),
+  live('monthly', 'Monthly burn', 'Spend, income, net burn and budget per month', finance('monthly'), 'rows'),
+  live('budget-vs-actual', 'Budget vs actual', 'Plan and spend by month, game and category', finance('budget-vs-actual'), 'rows'),
+  live('actions', 'Action items', 'The list in Assistant', '/api/actions'),
+  live('people', 'People', 'The team roster in People', '/api/team', 'members'),
 ];
+export const SAMPLES = [{ id: 'sample:social', name: 'Social posts (sample)', desc: 'Six months of post performance across five platforms', build: sampleSocial }];
