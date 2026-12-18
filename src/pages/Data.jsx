@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card, Modal, TypeBadge } from '../components/ui.jsx';
 import * as db from '../lib/db.js';
-import { FINANCE_DATASETS, SAMPLES, fetchUrlSource, financeSource, parsePasted, readFile } from '../lib/sources.js';
+import { SAMPLES, fetchUrlSource, parsePasted, readFile } from '../lib/sources.js';
 import { useStore } from '../lib/store.jsx';
 
 const ago = (iso) => {
@@ -14,13 +14,12 @@ const ago = (iso) => {
 };
 
 function AddData({ onAdded }) {
-  const { addDataset, settings, setSettings, datasets } = useStore();
+  const { addDataset } = useStore();
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [paste, setPaste] = useState(null);
   const [url, setUrl] = useState({ open: false, url: '', path: '', name: '' });
-  const [financeUrl, setFinanceUrl] = useState(settings.financeUrl || '');
   const fileRef = useRef();
 
   const wrap = async (label, fn) => {
@@ -45,18 +44,6 @@ function AddData({ onAdded }) {
       }
       return last;
     });
-
-  const addFinance = (ds) =>
-    wrap(`Loading ${ds.label}…`, async () => {
-      const base = financeUrl.trim().replace(/\/$/, '');
-      if (!base) throw new Error('Enter your Burnrate URL first');
-      setSettings({ financeUrl: base });
-      const source = financeSource(base, ds.name);
-      const { rows, truncated } = await fetchUrlSource(source);
-      return addDataset({ name: ds.label, desc: ds.desc, rows, truncated, source });
-    });
-
-  const financeAdded = (name) => datasets.some((d) => d.source?.preset === `finance:${name}`);
 
   return (
     <div className="grid grid-2">
@@ -91,29 +78,7 @@ function AddData({ onAdded }) {
         </div>
       </Card>
 
-      <Card title="Burnrate" sub="Live budget, spend and burn data — refreshes on demand">
-        <div className="row" style={{ marginBottom: 10 }}>
-          <input className="input" style={{ flex: 1 }} placeholder="https://burnrate.vercel.app" value={financeUrl} onChange={(e) => setFinanceUrl(e.target.value)} aria-label="Finance URL" />
-        </div>
-        <div style={{ display: 'grid', gap: 6 }}>
-          {FINANCE_DATASETS.map((ds) => (
-            <div className="spread" key={ds.name}>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: 13 }}>{ds.label.replace('Finance · ', '')}</div>
-                <div className="small muted">{ds.desc}</div>
-              </div>
-              <button className="btn btn-sm" disabled={Boolean(busy) || financeAdded(ds.name)} onClick={() => addFinance(ds)}>
-                {financeAdded(ds.name) ? 'Added' : 'Add'}
-              </button>
-            </div>
-          ))}
-        </div>
-        <p className="small muted" style={{ marginTop: 10 }}>
-          Add this app’s address to <code>ALLOWED_ORIGINS</code> on the Finance Vercel project so the browser can read it.
-        </p>
-      </Card>
-
-      <Card title="Samples" sub="Fictional data to try every feature with">
+      <Card title="Samples" sub="Data from the other studio apps is already in the list below. Add this sample to try more.">
         {SAMPLES.map((s) => (
           <div className="spread" key={s.id} style={{ marginBottom: 8 }}>
             <div>
@@ -363,7 +328,7 @@ export default function Data({ go, setDraft }) {
                       {d.error && <div className="small" style={{ color: 'var(--critical-ink)' }}>Refresh failed: {d.error}</div>}
                     </td>
                     <td>
-                      <span className="tag">{d.source?.preset?.startsWith('finance') ? 'Burnrate' : { file: d.source.filename, url: 'URL', paste: 'Pasted', sample: 'Sample' }[d.source?.type] || '—'}</span>
+                      <span className="tag">{d.id.startsWith('studio:') ? 'Studio app' : { file: d.source.filename, url: 'URL', paste: 'Pasted', sample: 'Sample' }[d.source?.type] || '—'}</span>
                     </td>
                     <td className="num">{d.rowCount.toLocaleString()}</td>
                     <td className="num">{d.columns.length}</td>
@@ -386,7 +351,7 @@ export default function Data({ go, setDraft }) {
                       <button className="btn btn-sm" onClick={() => exportCsv(d)}>
                         CSV
                       </button>{' '}
-                      <button className="btn btn-ghost btn-sm" aria-label={`Delete ${d.name}`} onClick={() => confirm(`Delete “${d.name}”? Report tiles that use it will stop updating.`) && removeDataset(d.id)}>
+                      <button hidden={d.id.startsWith('studio:')} className="btn btn-ghost btn-sm" aria-label={`Delete ${d.name}`} onClick={() => confirm(`Delete “${d.name}”? Report tiles that use it will stop updating.`) && removeDataset(d.id)}>
                         ✕
                       </button>
                     </td>

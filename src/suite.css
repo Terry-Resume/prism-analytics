@@ -1,0 +1,24 @@
+/* Suite look: shared palette, type and spacing from the Studio tools design. */
+:root {
+  --page: var(--sr-paper); --surface: #fff; --surface-2: #EEF1F6; --surface-hover: #E6EAF1; --border: var(--sr-line); --border-strong: #BCC4D4;
+  --ink: var(--sr-ink); --ink-2: #414B69; --ink-3: var(--sr-muted);
+  --accent: var(--sr-decide); --accent-ink: #6B4406; --accent-wash: #F6EBD6; --accent-2: var(--sr-decide); --accent-2-ink: #6B4406; --accent-2-wash: #F6EBD6;
+  --good: var(--sr-ok); --good-ink: var(--sr-ok); --warning-ink: var(--sr-warn); --serious-ink: #94390F; --critical: var(--sr-bad); --critical-ink: var(--sr-bad);
+  --shadow: none; --font: var(--sr-body);
+}
+body { font-family: var(--sr-body); }
+.shell { min-height: 100%; }
+.sidebar { background: transparent; color: var(--ink); position: sticky; top: 0; height: calc(100dvh - var(--sr-bar)); padding-top: 18px; }
+.sidebar .brand, .nav-ico { display: none; }
+.nav-btn { color: var(--ink); min-height: 40px; border-radius: 8px; font-size: 15px; }
+.nav-btn:hover { background: #fff; color: var(--ink); }
+.nav-btn[aria-current='page'] { background: #fff; color: var(--accent); font-weight: 600; box-shadow: none; }
+.nav-btn[aria-current='page']::before { display: none; }
+.sidebar-foot { color: var(--ink-3); border-color: var(--border); }
+.page-title { font-family: var(--sr-display); font-weight: 700; font-size: 30px; letter-spacing: -.015em; }
+.card-title, .kpi-value, .modal h2, h2, h3 { font-family: var(--sr-display); letter-spacing: -.01em; }
+.btn { min-height: 38px; font-weight: 600; }
+.btn-sm { min-height: 30px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-ink); }
+@media (max-width: 860px) { .sidebar { position: static; height: auto; } }

@@ -1,16 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as db from './db.js';
 import { inferSchema, typeRows } from './engine.js';
-import { SAMPLES, fetchUrlSource } from './sources.js';
+import { SAMPLES, STUDIO_SOURCES, fetchUrlSource } from './sources.js';
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 
 const uid = (p) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-const DEFAULT_SETTINGS = {
-  financeUrl: import.meta.env.VITE_FINANCE_URL || '',
-};
+const DEFAULT_SETTINGS = {};
+
+/** Reads every studio dataset again, keeping any column types the person changed. */
+async function loadStudio(existing = []) {
+  const out = [];
+  for (const s of STUDIO_SOURCES) {
+    const { rows } = await fetchUrlSource(s.source);
+    const before = existing.find((d) => d.id === s.id);
+    const columns = inferSchema(rows).map((c) => before?.columns.find((o) => o.name === c.name && o.override) || c);
+    await db.set(`rows:${s.id}`, rows);
+    const now = new Date().toISOString();
+    out.push({ ...s, columns, rowCount: rows.length, createdAt: before?.createdAt ?? now, refreshedAt: now });
+  }
+  return out;
+}
 
 export function StoreProvider({ children }) {
   const [ready, setReady] = useState(false);
@@ -25,12 +37,13 @@ export function StoreProvider({ children }) {
     (async () => {
       const meta = await db.get('meta');
       if (meta) {
-        setDatasets(meta.datasets || []);
+        const studio = await loadStudio(meta.datasets);
+        setDatasets([...studio, ...(meta.datasets || []).filter((d) => !d.id.startsWith('studio:'))]);
         setReports(meta.reports || []);
         setSettings({ ...DEFAULT_SETTINGS, ...(meta.settings || {}) });
       } else {
         // First run: load the samples so every screen has something to show.
-        const seeded = [];
+        const seeded = await loadStudio();
         for (const s of SAMPLES) {
           const rows = s.build();
           const columns = inferSchema(rows);
