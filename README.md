@@ -30,6 +30,17 @@ comparing channels) have a CSV and ten minutes. They get stuck at three points:
 - **Horizontal bars by default for categories.** Category labels stay readable at any card width. This is the same default Tableau's Show Me makes.
 - **Honest "Other" rows.** Top-N with an "Other" bucket appears only when the measure can be summed. Averaging the tail would show a number that means nothing.
 
+## What I left out
+
+- SQL. People who need SQL already have tools for it.
+- Live database connections. Data comes from CSV files and the other apps.
+
+## How I'd measure it
+
+- Time from opening a dataset to a first saved chart.
+- Share of charts started from a suggestion.
+- Reports shared or printed per week.
+
 ## What it shares
 
 - Reads live data from five other apps: tickets, spending, people, posts and action items
@@ -41,7 +52,24 @@ This is one of twelve apps for Lantern Row Games, a fictional studio. They are a
 
 Every repository carries the same `studio/` folder, so a change to it needs copying to the other eleven.
 
-The other apps: [Projects](https://terry-resume.github.io/PM-Tool/), [Calendar](https://terry-resume.github.io/Calendar-Scheduler/), [Documents](https://terry-resume.github.io/Document-Repo/), [People](https://terry-resume.github.io/HR-Tool/), [Assistant](https://terry-resume.github.io/Executive-Assistant/), [Job search](https://terry-resume.github.io/Job-Agent/), [Video](https://terry-resume.github.io/Video-Editor/), [Social](https://terry-resume.github.io/Social-Media-Dash/), [Finance](https://terry-resume.github.io/burnrate-finance/), [AI quality](https://terry-resume.github.io/PRD/), [Legal](https://terry-resume.github.io/Legal-Agent/).
+The twelve apps, with the repository each one lives in:
+
+| App | Repository | What it does |
+| --- | --- | --- |
+| [Projects](https://terry-resume.github.io/PM-Tool/) | `PM-Tool` | Roadmap, Gantt, sprints, burndown and project health |
+| [Calendar](https://terry-resume.github.io/Calendar-Scheduler/) | `Calendar-Scheduler` | Meetings, availability and time-zone-aware booking |
+| [Documents](https://terry-resume.github.io/Document-Repo/) | `Document-Repo` | Design docs, policies and templates with a naming rule |
+| [People](https://terry-resume.github.io/HR-Tool/) | `HR-Tool` | Roster, hiring, onboarding, agreements and compliance |
+| [Assistant](https://terry-resume.github.io/Executive-Assistant/) | `Executive-Assistant` | Action items, and follow-ups pulled from meeting notes |
+| [Job search](https://terry-resume.github.io/Job-Agent/) | `Job-Agent` | The candidate side of hiring: openings scored against a profile |
+| [Video](https://terry-resume.github.io/Video-Editor/) | `Video-Editor` | Edit plans, clips and captions from a transcript |
+| [Social](https://terry-resume.github.io/Social-Media-Dash/) | `Social-Media-Dash` | Content pipeline, schedule and reach |
+| [Finance](https://terry-resume.github.io/burnrate-finance/) | `burnrate-finance` | Burn, runway, budget against actual, and what-if runway |
+| **Analytics** (this app) | `prism-analytics` | Self-serve charts and reports |
+| [AI quality](https://terry-resume.github.io/PRD/) | `PRD` | Tests and a ship gate for AI features |
+| [Legal](https://terry-resume.github.io/Legal-Agent/) | `Legal-Agent` | A wording checklist for studio agreements |
+
+Open any app and choose **How these apps connect** in the top bar for a three-step tour.
 
 ## Run it
 

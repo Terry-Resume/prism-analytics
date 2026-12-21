@@ -295,6 +295,10 @@ table.data tfoot td { font-weight: 650; background: var(--surface-2); }
 .explore { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
 @media (max-width: 960px) { .explore { grid-template-columns: 1fr; } }
 .fields { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+/* An empty chart opens on the suggestions, ahead of the shelves, so the first view is never a blank canvas. */
+.canvas.is-empty { display: flex; flex-direction: column; }
+.canvas.is-empty .suggestions { order: -1; margin-bottom: 18px; }
+@media (max-width: 960px) { .fields { order: 2; position: static; max-height: none; } }
 .field-group { font-size: 11px; font-weight: 700; color: var(--ink-3); margin: 12px 0 6px; }
 .field-chip {
   display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;

@@ -210,7 +210,7 @@ export default function Explore({ draft, setDraft, go }) {
         </p>
       </Card>
 
-      <div style={{ minWidth: 0 }}>
+      <div className={`canvas${isEmpty ? ' is-empty' : ''}`} style={{ minWidth: 0 }}>
         <form className="ask no-print" onSubmit={runAsk} style={{ marginBottom: 12 }}>
           <input className="input" placeholder={`Ask a question about ${meta?.name || 'this data'} — e.g. “top 5 by points” or “spend by month”`} value={ask} onChange={(e) => setAsk(e.target.value)} aria-label="Ask a question" />
           <button className="btn btn-primary" disabled={asking || !ask.trim()}>
@@ -314,7 +314,7 @@ export default function Explore({ draft, setDraft, go }) {
         </div>
 
         {isEmpty ? (
-          <>
+          <div className="suggestions">
             <div className="spread" style={{ marginBottom: 10 }}>
               <h2 className="card-title">Suggested starting points for {meta?.name}</h2>
               <span className="small muted">{loading ? 'Loading…' : `${rows.length.toLocaleString()} rows · ${columns.length} fields`}</span>
@@ -329,7 +329,7 @@ export default function Explore({ draft, setDraft, go }) {
                 </button>
               ))}
             </div>
-          </>
+          </div>
         ) : (
           <Card>
             <div className="spread" style={{ marginBottom: 10, flexWrap: 'wrap' }}>
